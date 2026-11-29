@@ -523,6 +523,7 @@ function frame() {
 // ---- タイトル（廊下の先に課長、手前に満タンのコップ） ----
 const ta = $('#tArt'), tc = ta.getContext('2d')
 function sizeTitleArt() { const r = ta.getBoundingClientRect(); if (!r.width) return; const d = Math.min(2, devicePixelRatio || 1); ta.width = Math.round(r.width * d); ta.height = Math.round(r.height * d); ta._w = r.width; ta._h = r.height; ta._d = d }
+if (window.ResizeObserver) new ResizeObserver(() => sizeTitleArt()).observe($('#tArtBox'))
 let tt = 0
 const TG = { z: 0, L: 9, bob: 0, tau: 0, glasses: [{ boss: 'kacho', m0: 9, m: 9, s: 0, out: false }], evs: [], fx: [], desk: null, fail: null }
 function drawTitleArt() {
@@ -543,7 +544,7 @@ function applyLang() {
   const t = T()
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="s2">${t.title[1]}</span>`
-  $('#tSub').textContent = t.sub; $('#bStartT').textContent = t.start; $('#bHow').textContent = t.how; $('#bLang').textContent = t.lang
+  $('#tSub').textContent = t.sub; $('#bStartT').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); $('#bLang').textContent = t.lang
   $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
   $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / Neo139 / natalie / Bobjt ほか（CC0・パブリックドメイン）' : 'Sound: Kenney / rubberduck / Neo139 / natalie / Bobjt and others (CC0 / public domain)'
