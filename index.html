@@ -87,8 +87,12 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .endBtns{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px}
 .endBtns .row{display:flex;gap:10px;justify-content:center;width:100%}
 .endBtns .row button{min-height:44px;padding:0 16px;font-size:15px;color:var(--ink);border-bottom:2px solid var(--ink)}
-#bAgain{width:min(70vw,250px);height:54px;background:#2a2421;color:var(--paper);border:3px solid var(--ink);border-radius:50%;font-weight:700;font-size:20px;letter-spacing:.1em;box-shadow:0 4px 0 var(--ink)}
-#bAgain:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.endBtns .row{--bh:54px;width:min(86vw,360px)}
+.endBtns .row #bAgain{flex:1;min-width:0;padding:0;height:var(--bh);min-height:0;background:#2a2421;color:var(--paper);border:3px solid var(--ink);border-radius:50%;font-weight:700;font-size:20px;letter-spacing:.1em;box-shadow:0 4px 0 var(--ink)}
+.endBtns .row #bPost{flex:none;width:var(--bh);height:var(--bh);min-height:0;padding:0;background:#2a2421;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+#bPost svg{width:26px;height:26px}
+.endBtns .row #bPost:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.endBtns .row #bAgain:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 
 /* 遊び方 */
 .ovl{position:fixed;inset:0;z-index:80;background:rgba(59,42,32,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -98,7 +102,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .ovl ol b{font-weight:700;background:linear-gradient(transparent 62%,rgba(242,193,78,.7) 62%)}
 .ovl small{display:block;margin-top:12px;font-size:11px;line-height:1.5;color:var(--soft)}
 .ovl .close{display:block;margin:12px auto 0;min-height:44px;padding:0 24px;font-size:16px;border-bottom:2px solid var(--ink)}
-@media (max-height:700px){#tH{font-size:min(11vw,44px,6.4svh)}#bStart{transform:rotate(-6deg) scale(.85);margin-bottom:14px}#hN{font-size:34px}.ovl ol{font-size:14px;gap:6px}#bAgain{height:48px}}
+@media (max-height:700px){#tH{font-size:min(11vw,44px,6.4svh)}#bStart{transform:rotate(-6deg) scale(.85);margin-bottom:14px}#hN{font-size:34px}.ovl ol{font-size:14px;gap:6px}.endBtns .row{--bh:48px}}
 </style>
 </head>
 <body>
@@ -133,8 +137,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   <div class="wrap">
     <div id="resBox"><canvas id="res" width="1080" height="1350"></canvas></div>
     <div class="endBtns">
-      <button id="bAgain"></button>
-      <div class="row"><button id="bPost"></button></div>
+      <div class="row"><button id="bAgain"></button><button id="bPost" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg></button></div>
     </div>
   </div>
 </main>
@@ -168,7 +171,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script src="sfx.js?v=1"></script>
 <script src="atlas.js?v=1"></script>
 <script src="data.js?v=2"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 <script src="support.js?v=2" data-ja="麦茶" data-en="a glass of barley tea"></script>
 </body>
 </html>

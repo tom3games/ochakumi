@@ -544,7 +544,7 @@ function applyLang() {
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="s2">${t.title[1]}</span>`
   $('#tSub').textContent = t.sub; $('#bStartT').textContent = t.start; $('#bHow').textContent = t.how; $('#bLang').textContent = t.lang
-  $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').textContent = t.post
+  $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
   $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / Neo139 / natalie / Bobjt ほか（CC0・パブリックドメイン）' : 'Sound: Kenney / rubberduck / Neo139 / natalie / Bobjt and others (CC0 / public domain)'
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches
