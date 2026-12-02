@@ -7,8 +7,22 @@ const D = OC_DATA, A = OC_ATLAS
 const $ = s => document.querySelector(s)
 const on = (s, f) => $(s).addEventListener('click', f)
 const isJa = () => (navigator.language || 'ja').toLowerCase().startsWith('ja')
+// 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+const devLang = () => (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase())
 let lang = 'ja'
-try { lang = localStorage.getItem('oc_lang') || (isJa() ? 'ja' : 'en') } catch (e) { lang = isJa() ? 'ja' : 'en' }
+try { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), s = localStorage.getItem('oc_lang'); lang = LANGS.includes(q) ? q : LANGS.includes(s) ? s : devLang() } catch (e) { lang = devLang() }
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
+
 const T = () => D.TXT[lang]
 
 // ---- 乱数（種を固定できる） ----
@@ -316,7 +330,7 @@ function update(dt) {
       continue
     }
     if (e.kind === 'creep') {
-      if (d < 1.6 && !e.said && quiet()) { e.said = 1; say('デュフフ', W / 2 + e.x * W * 0.4, H * 0.32, 0.9) }
+      if (d < 1.6 && !e.said && quiet()) { e.said = 1; say(lang === 'ko' ? '흐흐흐' : 'デュフフ', W / 2 + e.x * W * 0.4, H * 0.32, 0.9) }
       if (d < -0.6) e.done = true
       continue
     }
@@ -479,9 +493,9 @@ function drawGlass(c, g, x, base, w, h, k) {
   // 赤い線（ここまで）
   const lx = w / 2 * (0.78 + 0.22 * (base - lineY) / h)
   c.strokeStyle = '#d9483b'; c.lineWidth = 2.6 * k; c.setLineDash([5 * k, 3 * k]); c.beginPath(); c.moveTo(x - lx, lineY); c.lineTo(x + lx, lineY); c.stroke(); c.setLineDash([])
-  if (g.out) { c.fillStyle = '#d9483b'; c.font = `700 ${14 * k}px "BIZ UDPGothic",sans-serif`; c.textAlign = 'center'; c.fillText(T().out, x, base - h * 0.4) }
+  if (g.out) { c.fillStyle = '#d9483b'; c.font = `700 ${14 * k}px "BIZ UDPGothic","Gothic A1",sans-serif`; c.textAlign = 'center'; c.fillText(T().out, x, base - h * 0.4) }
   // 誰の分か
-  c.fillStyle = INK; c.font = `700 ${11 * k}px "BIZ UDPGothic",sans-serif`; c.textAlign = 'center'; c.fillText(D.BOSSES[g.boss][lang].replace('the ', ''), x, base + 14 * k)
+  c.fillStyle = INK; c.font = `700 ${11 * k}px "BIZ UDPGothic","Gothic A1",sans-serif`; c.textAlign = 'center'; c.fillText(D.BOSSES[g.boss][lang].replace('the ', ''), x, base + 14 * k)
 }
 function drawElevator(c) {
   const sp = G.special
@@ -544,10 +558,11 @@ function applyLang() {
   const t = T()
   document.documentElement.lang = lang
   $('#tH').innerHTML = `<span>${t.title[0]}</span><span class="s2">${t.title[1]}</span>`
-  $('#tSub').textContent = t.sub; $('#bStartT').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); $('#bLang').textContent = t.lang
+  $('#tSub').textContent = t.sub; $('#bStartT').textContent = t.start; $('#bHow').setAttribute('aria-label', t.how); langButton()
+  if (lang === 'ko' && document.fonts && document.fonts.load) document.fonts.load('700 20px "Gothic A1"', '가').catch(() => {})
   $('#loadTxt').textContent = t.loading; $('#bAgain').textContent = t.again; $('#bPost').setAttribute('aria-label', t.post)
   $('#howH').textContent = t.howH; $('#howBody').innerHTML = t.howList.map(s => `<li>${s}</li>`).join(''); $('#howClose').textContent = t.close
-  $('#howCred').textContent = lang === 'ja' ? '音: Kenney / rubberduck / Neo139 / natalie / Bobjt ほか（CC0・パブリックドメイン）' : 'Sound: Kenney / rubberduck / Neo139 / natalie / Bobjt and others (CC0 / public domain)'
+  $('#howCred').textContent = lang === 'ko' ? '소리: Kenney / rubberduck / Neo139 / natalie / Bobjt 외 (CC0·퍼블릭 도메인)' : lang === 'ja' ? '音: Kenney / rubberduck / Neo139 / natalie / Bobjt ほか（CC0・パブリックドメイン）' : 'Sound: Kenney / rubberduck / Neo139 / natalie / Bobjt and others (CC0 / public domain)'
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches
   $('#tutT').textContent = fine ? t.tutM : t.tutT
   let b = 0; try { b = +localStorage.getItem('oc_best') || 0 } catch (e) {}
@@ -558,7 +573,7 @@ function applyLang() {
 function setMuteIcons() { for (const s of ['#bMute', '#bMute2']) { const el = $(s); el.querySelector('.wave').style.display = muted ? 'none' : ''; el.querySelector('.x').style.display = muted ? '' : 'none' } }
 function toggleMute() { muted = !muted; Snd.setMute(muted); try { localStorage.setItem('oc_mute', muted ? '1' : '0') } catch (e) {} setMuteIcons() }
 on('#bMute', () => { Snd.init(); toggleMute() }); on('#bMute2', () => { Snd.init(); toggleMute() })
-on('#bLang', () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('oc_lang', lang) } catch (e) {} applyLang() })
+bindLangMenu(l => { lang = l; try { localStorage.setItem('oc_lang', lang) } catch (e) {} applyLang() })
 on('#bHow', () => { sfx('click', { vol: 0.5 }); $('#how').hidden = false })
 on('#howClose', () => { $('#how').hidden = true })
 $('#how').addEventListener('click', e => { if (e.target.id === 'how') $('#how').hidden = true })
@@ -582,7 +597,7 @@ function drawCard(c, Wc, Hc) {
   const t = T(), n = G.served, rk = rankOf(n, G.cleared, G.misses)
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.fillStyle = '#fbfbf7'; c.fillRect(0, 0, Wc, Hc)
-  const Fn = (wt, px) => `${wt} ${px}px "BIZ UDPGothic","Hiragino Sans",sans-serif`
+  const Fn = (wt, px) => `${wt} ${px}px "BIZ UDPGothic","Gothic A1","Hiragino Sans","Apple SD Gothic Neo",sans-serif`
   c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(40, 40, Wc - 80, Hc - 80)
   c.fillStyle = INK; c.font = Fn(700, 56); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(t.resTitle, 80, 130)
   c.lineWidth = 2; c.beginPath(); c.moveTo(80, 160); c.lineTo(Wc - 80, 160); c.stroke()
@@ -616,7 +631,7 @@ function drawCardGlass(c, x, base, w) {
   c.strokeStyle = '#d9483b'; c.lineWidth = 5; c.setLineDash([12, 7]); c.beginPath(); c.moveTo(x - w * 0.46, lineY); c.lineTo(x + w * 0.46, lineY); c.stroke(); c.setLineDash([])
 }
 function bubbleText(c, s, x, y, maxW, px) {
-  c.font = `700 ${px}px "BIZ UDPGothic","Hiragino Sans",sans-serif`
+  c.font = `700 ${px}px "BIZ UDPGothic","Gothic A1","Hiragino Sans",sans-serif`
   const lines = wrap(c, s, maxW - 60)
   const bw = Math.max(...lines.map(l => c.measureText(l).width)) + 60, bh = lines.length * px * 1.3 + 40
   c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4
@@ -662,7 +677,7 @@ async function boot() {
   let done = 0; const total = list.length + 2, bar = $('#loadBar i')
   const tick = () => { done++; bar.style.width = Math.round(done / total * 100) + '%' }
   const img = new Promise(ok => { IMG.onload = () => { imgOk = true; ok() }; IMG.onerror = () => ok(); IMG.src = A.img + '?v=1' }).then(tick)
-  const font = (document.fonts ? document.fonts.load('700 20px "BIZ UDPGothic"', 'お茶汲み、こぼすな滴杯0123456789') : Promise.resolve()).catch(() => {}).then(tick)
+  const font = (document.fonts ? Promise.all([document.fonts.load('700 20px "BIZ UDPGothic"', 'お茶汲み、こぼすな滴杯0123456789'), lang === 'ko' ? document.fonts.load('700 20px "Gothic A1"', '차 심부름') : null]) : Promise.resolve()).catch(() => {}).then(tick)
   const snds = list.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(tick))
   await Promise.race([Promise.all([img, font, ...snds]), new Promise(r => setTimeout(r, 12000))])
   const l = $('#loading'); l.style.opacity = '0'; setTimeout(() => { l.style.display = 'none' }, 380)
