@@ -642,7 +642,7 @@ function bubbleText(c, s, x, y, maxW, px) {
 }
 function wrap(c, s, maxW) {
   const out = []; let cur = ''
-  for (const ch of (lang === 'ja' ? [...s] : s.split(/(?<= )/))) { if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur.trim()); cur = ch } else cur += ch }
+  for (const ch of (lang === 'ja' ? [...s] : s.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000'))) { if (c.measureText(cur + ch).width > maxW && cur) { out.push(cur.trim()); cur = ch } else cur += ch }
   if (cur) out.push(cur.trim()); return out
 }
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath() }
@@ -676,7 +676,7 @@ async function boot() {
   const list = ['snd/spill1.mp3', 'snd/step1.mp3', 'snd/bump1.mp3', 'snd/click.mp3']
   let done = 0; const total = list.length + 2, bar = $('#loadBar i')
   const tick = () => { done++; bar.style.width = Math.round(done / total * 100) + '%' }
-  const img = new Promise(ok => { IMG.onload = () => { imgOk = true; ok() }; IMG.onerror = () => ok(); IMG.src = A.img + '?v=1' }).then(tick)
+  const img = new Promise(ok => { IMG.onload = () => { imgOk = true; ok() }; IMG.onerror = () => ok(); IMG.src = A.img + '?v=9' }).then(tick)
   const font = (document.fonts ? Promise.all([document.fonts.load('700 20px "BIZ UDPGothic"', 'お茶汲み、こぼすな滴杯0123456789'), lang === 'ko' ? document.fonts.load('700 20px "Gothic A1"', '차 심부름') : null]) : Promise.resolve()).catch(() => {}).then(tick)
   const snds = list.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(tick))
   await Promise.race([Promise.all([img, font, ...snds]), new Promise(r => setTimeout(r, 12000))])
